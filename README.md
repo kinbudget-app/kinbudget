@@ -4,7 +4,7 @@ A private, self-hosted app that shows where a household's money goes. Bank state
 checked to the cent, and become a ledger you can budget, search and chart. It runs on your own
 machine or cluster and uses no paid services.
 
-[Docker image](https://github.com/kinbudget-app/kinbudget/pkgs/container/kinbudget) · [Helm chart](https://github.com/kinbudget-app/kinbudget/pkgs/container/charts%2Fkinbudget) · [Changelog](CHANGELOG.md)
+[Docker image](https://github.com/kinbudget-app/kinbudget/pkgs/container/kinbudget) · [Helm chart](https://github.com/kinbudget-app/kinbudget/pkgs/container/charts%2Fkinbudget) · [Changelog](CHANGELOG.md) · [Buy me a coffee](https://buymeacoffee.com/kinbudget)
 
 > [!WARNING]
 > ⚠️ Kinbudget is under active development and considered an alpha version. You may encounter
@@ -163,6 +163,10 @@ To add an API feature, write a router in `apps/api/src/kinbudget_api/routers/` a
 
 Questions, ideas and bugs are welcome in the [issue tracker](https://github.com/kinbudget-app/kinbudget/issues).
 Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+
+Kinbudget is free and built in spare time. If it helps your household, you can support it:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-kinbudget-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kinbudget)
 
 ## Licence
 

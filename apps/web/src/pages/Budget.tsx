@@ -409,7 +409,7 @@ function Budgeted({ row, label, month }: { row: EnvelopeRow; label: string; mont
   );
 }
 
-/** What was spent from one envelope this month, as on BudgE's "Groceries activity" card. */
+/** What was spent from one envelope this month. */
 function Activity({ row, month }: { row: EnvelopeRow; month: string }) {
   const { t } = useTranslation();
   const { start, end } = monthRange(month);

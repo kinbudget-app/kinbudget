@@ -142,7 +142,7 @@ Kinbudget compares the list with what the bank charges and shows what renews eac
 apps/api   FastAPI, SQLAlchemy, Alembic, Postgres   one router and one service per feature
 apps/web   React, TanStack Query, Tailwind          one file per page, shared parts in components/ui
 deploy     Dockerfile and Helm chart
-docs       statement format, deploy and restore, and the BudgE comparison
+docs       statement format, subscriptions, deploy and restore
 ```
 
 ```bash
@@ -158,10 +158,6 @@ the image (amd64 and arm64) and the chart are built and published to the GitHub 
 
 To add an API feature, write a router in `apps/api/src/kinbudget_api/routers/` and list it in
 `routers/__init__.py`. To add a screen, add a page in `apps/web/src/pages/` and a route in `main.tsx`.
-
-## Inspiration
-
-[BudgE](https://github.com/linuxserver/budge) was Kinbudget's primary inspiration.
 
 ## Community
 

@@ -4,7 +4,9 @@ A private, self-hosted app that shows where a household's money goes. Bank state
 checked to the cent, and become a ledger you can budget, search and chart. It runs on your own
 machine or cluster and uses no paid services.
 
-[Docker image](https://github.com/kinbudget-app/kinbudget/pkgs/container/kinbudget) · [Helm chart](https://github.com/kinbudget-app/kinbudget/pkgs/container/charts%2Fkinbudget) · [Changelog](CHANGELOG.md) · [Buy me a coffee](https://buymeacoffee.com/kinbudget)
+<a href="https://buymeacoffee.com/kinbudget"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="50"></a>
+
+[Docker image](https://github.com/kinbudget-app/kinbudget/pkgs/container/kinbudget) · [Helm chart](https://github.com/kinbudget-app/kinbudget/pkgs/container/charts%2Fkinbudget) · [Changelog](CHANGELOG.md)
 
 > [!WARNING]
 > ⚠️ Kinbudget is under active development and considered an alpha version. You may encounter
@@ -36,6 +38,20 @@ What to know before you start:
   waste collection, with bills in kWh, m³, litres or kg, or payments only.
 - **Household.** Everyone gets their own login and sees the same data. Choose the household's
   currency and number format. Light and dark themes, and it works on phones.
+
+## Screenshots
+
+![The dashboard: spending, income and savings for the month, with six months of history](docs/screenshots/dashboard.png)
+
+| | |
+|---|---|
+| ![Envelope budget with the 50/30/20 check](docs/screenshots/budget.png) | ![Transactions, classified by rules](docs/screenshots/transactions.png) |
+| **Budget.** Envelopes, what is left to budget, and the 50/30/20 check. | **Transactions.** Rules classify every row; balances per account. |
+| ![Analytics: income and spending by month and by category](docs/screenshots/analytics.png) | ![Utilities: an electricity bill compared with the one before](docs/screenshots/utilities.png) |
+| **Analytics.** Months side by side, and spending by category. | **Utilities.** Each bill compared with the one before, per day. |
+
+The screenshots show an invented household. To take them again:
+`cd apps/web && npm run build && npx playwright test -c playwright.screenshots.config.ts`.
 
 ## Install
 
@@ -163,10 +179,6 @@ To add an API feature, write a router in `apps/api/src/kinbudget_api/routers/` a
 
 Questions, ideas and bugs are welcome in the [issue tracker](https://github.com/kinbudget-app/kinbudget/issues).
 Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
-
-Kinbudget is free and built in spare time. If it helps your household, you can support it:
-
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-kinbudget-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kinbudget)
 
 ## Licence
 

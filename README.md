@@ -6,18 +6,22 @@ machine or cluster and uses no paid services.
 
 [Docker image](https://github.com/kinbudget-app/kinbudget/pkgs/container/kinbudget) · [Helm chart](https://github.com/kinbudget-app/kinbudget/pkgs/container/charts%2Fkinbudget) · [Changelog](CHANGELOG.md)
 
-> **Status: first public release.** One household uses it every day, and that is all the testing it has
-> had outside its own test suite. Expect rough edges, and keep backups. What to know:
->
-> - **PDF statements** are read for one bank's layout only. **CSV** works for any bank: you map the
->   columns once and the mapping is saved. Readers for more banks are welcome.
-> - The app is in **English** only. Amounts are in **one currency per household**, chosen in
->   Settings (euro, dollar, pound, Swiss franc, Nordic and Central European currencies, and more).
->   Nothing is converted between currencies.
-> - Mail import and the subscriptions plugin expect a separate service on your own network. Without
->   one, everything else works with manual uploads.
-> - The database schema may still change between versions. Upgrades migrate it for you, but read
->   the [changelog](CHANGELOG.md) before upgrading.
+> [!WARNING]
+> ⚠️ Kinbudget is under active development and considered an alpha version. You may encounter
+> significant bugs and breaking changes. Keep backups, and feel free to
+> [file an issue](https://github.com/kinbudget-app/kinbudget/issues)! ⚠️
+
+What to know before you start:
+
+- **PDF statements** are read for one bank's layout only. **CSV** works for any bank: you map the
+  columns once and the mapping is saved. Readers for more banks are welcome.
+- The app is in **English** only. Amounts are in **one currency per household**, chosen in
+  Settings (euro, dollar, pound, Swiss franc, Nordic and Central European currencies, and more).
+  Nothing is converted between currencies.
+- Mail import and the subscriptions plugin expect a separate service on your own network. Without
+  one, everything else works with manual uploads.
+- The database schema may still change between versions. Upgrades migrate it for you, but read
+  the [changelog](CHANGELOG.md) before upgrading.
 
 ## What it does
 
@@ -157,9 +161,7 @@ To add an API feature, write a router in `apps/api/src/kinbudget_api/routers/` a
 
 ## Inspiration
 
-Kinbudget's envelope budget, credit card handling and CSV import were shaped by
-[BudgE](https://github.com/linuxserver/budge), an open source envelope budgeting app. Kinbudget shares
-no code with it. [docs/budge-reference.md](docs/budge-reference.md) maps BudgE's parts to ours.
+[BudgE](https://github.com/linuxserver/budge) was Kinbudget's primary inspiration.
 
 ## Community
 

@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $.Values.name }}-backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  timeZone: {{ .Values.backup.timeZone }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {app: {{ $.Values.name }}-backup}
+        spec:
+          {{- include "kinbudget.pod" . | nindent 10 }}
+          restartPolicy: OnFailure
+          securityContext:
+            runAsUser: {{ .Values.runAs.user }}
+            runAsGroup: {{ .Values.runAs.group }}
+          containers:
+            - name: backup
+              image: {{ .Values.postgres.image }}
+              command: [bash, -euc]
+              args:
+                - |
+                  umask 077
+                  stamp=$(date +%Y%m%d-%H%M%S)
+                  pg_dump -h {{ $.Values.name }}-postgresql -U {{ $.Values.name }} -Fc -f /backups/db-$stamp.tmp {{ $.Values.name }}
+                  mv /backups/db-$stamp.tmp /backups/db-$stamp.dump
+                  tar -C /data -czf /backups/documents-$stamp.tmp .
+                  mv /backups/documents-$stamp.tmp /backups/documents-$stamp.tar.gz
+                  find /backups -type f -mtime +{{ .Values.backup.keepDays }} -delete
+                  echo "Backup $stamp done."
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: {{ $.Values.name }}-db, key: POSTGRES_PASSWORD}}
+              volumeMounts:
+                - {name: data, mountPath: /data, readOnly: true}
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: data
+              persistentVolumeClaim: {claimName: {{ $.Values.name }}-documents}
+            - name: backups
+              persistentVolumeClaim: {claimName: {{ $.Values.name }}-backups}

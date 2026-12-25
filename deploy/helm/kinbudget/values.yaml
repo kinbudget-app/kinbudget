@@ -1,0 +1,64 @@
+# Settings for one Kinbudget install. Copy what you change into your own file and pass it with
+# `helm install ... -f my-values.yaml`. Everything not set there keeps the value below.
+
+# Prefix for every object the chart makes (deployment, services, volumes, the db secret), and
+# the database user and name. Keep it unchanged after the first install: the data is under it.
+name: kinbudget
+
+app:
+  replicas: 1
+  # The published image. Each release sets the tag to its own version.
+  image: ghcr.io/kinbudget-app/kinbudget:1.0.0
+  # Collect statements from a mailbox through gmail-service. Off: statements are uploaded by hand.
+  gmailImport: false
+
+# Where gmail-service answers, when gmailImport is on. It must allow this app in its own policy.
+gmail:
+  url: ""
+
+postgres:
+  image: postgres:16
+
+db:
+  # Make up a database password on the first install and keep it. Set false to create the
+  # `kinbudget-db` secret (key POSTGRES_PASSWORD) yourself.
+  createSecret: true
+
+ingress:
+  host: kinbudget.example.com
+  className: nginx
+  # Only the ingress controller may reach the app. This is the namespace it runs in.
+  controllerNamespace: ingress-nginx
+
+# Labels a node must have to run Kinbudget, for example {tier: normal}. Empty: any node.
+nodeSelector: {}
+
+# The user and group every container runs as. They must be able to write the volumes.
+runAs:
+  user: 1004
+  group: 102
+
+storage:
+  # pvc: claim volumes from a storage class. nfs: use folders on an NFS server (see below).
+  type: pvc
+  # pvc only. Empty uses the cluster's default class.
+  storageClass: ""
+  # pvc only. The backup job mounts the documents volume too: with ReadWriteOnce it must run on the
+  # same node as the app, so prefer ReadWriteMany where your storage offers it.
+  accessMode: ReadWriteOnce
+  sizes:
+    postgres: 10Gi
+    documents: 5Gi
+    backups: 20Gi
+  # nfs only: the server and one exported folder for each volume.
+  nfs:
+    server: ""
+    postgres: ""
+    documents: ""
+    backups: ""
+
+# A nightly database dump and documents archive, written to the backups volume.
+backup:
+  schedule: "30 3 * * *"
+  timeZone: Etc/UTC
+  keepDays: 30

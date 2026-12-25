@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $.Values.name }}-postgresql
+spec:
+  serviceName: {{ $.Values.name }}-postgresql
+  replicas: 1
+  selector:
+    matchLabels: {app: {{ $.Values.name }}-postgresql}
+  template:
+    metadata:
+      labels: {app: {{ $.Values.name }}-postgresql}
+    spec:
+      {{- include "kinbudget.pod" . | nindent 6 }}
+      securityContext:
+        runAsUser: {{ .Values.runAs.user }}
+        runAsGroup: {{ .Values.runAs.group }}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          env:
+            - {name: POSTGRES_USER, value: {{ $.Values.name }}}
+            - {name: POSTGRES_DB, value: {{ $.Values.name }}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $.Values.name }}-db, key: POSTGRES_PASSWORD}}
+          ports: [{containerPort: 5432}]
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          startupProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, {{ $.Values.name }}]}
+            periodSeconds: 10
+            failureThreshold: 180
+          readinessProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, {{ $.Values.name }}]}
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ $.Values.name }}-postgres}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Values.name }}-postgresql
+spec:
+  selector: {app: {{ $.Values.name }}-postgresql}
+  ports: [{port: 5432}]

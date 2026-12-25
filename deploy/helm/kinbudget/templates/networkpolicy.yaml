@@ -1,0 +1,18 @@
+{{- define "kinbudget.allow" -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .to }}
+spec:
+  podSelector:
+    matchLabels: {app: {{ .to }}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- .from | nindent 8 }}
+      ports: [{port: {{ .port }}}]
+{{- end }}
+{{- $n := .Values.name }}
+{{ include "kinbudget.allow" (dict "to" (printf "%s-postgresql" $n) "port" 5432 "from" (printf "- podSelector: {matchExpressions: [{key: app, operator: In, values: [%s, %s-backup]}]}" $n $n)) }}
+---
+{{ include "kinbudget.allow" (dict "to" $n "port" 8010 "from" (printf "- namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: %s}}" .Values.ingress.controllerNamespace)) }}

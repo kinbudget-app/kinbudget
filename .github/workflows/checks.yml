@@ -1,0 +1,61 @@
+# Lint, types, unit tests and browser tests, as scripts/check.sh runs them locally.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      # The same database the tests expect locally: see infra/compose.yaml.
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kinbudget
+          POSTGRES_PASSWORD: kinbudget
+          POSTGRES_DB: kinbudget
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kinbudget -d kinbudget"
+          --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Test database
+        run: PGPASSWORD=kinbudget createdb -h localhost -p 5433 -U kinbudget kinbudget_test
+
+      - name: API
+        working-directory: apps/api
+        run: |
+          uv run ruff check . ../../tools
+          uv run ruff format --check . ../../tools
+          uv run mypy
+          uv run pytest -q
+
+      - name: Web
+        working-directory: apps/web
+        run: |
+          npm ci --no-fund --no-audit
+          npx tsc
+          npx eslint .
+          npx vitest run
+          npx vite build
+
+      - name: Browser, desktop and phone
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+          PHONE=1 npx playwright test

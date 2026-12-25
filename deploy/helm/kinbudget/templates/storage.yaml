@@ -1,0 +1,65 @@
+{{- /*
+Three volumes: the database, uploaded documents and backups.
+  storage.type=pvc  claims each from a storage class (the cluster default if none is named).
+  storage.type=nfs  binds each to a folder on an NFS server. Postgres is mounted `sync`.
+Both are kept when the chart is uninstalled, so data is never removed by Helm.
+*/ -}}
+{{- range $name, $size := $.Values.storage.sizes }}
+{{- if eq $.Values.storage.type "nfs" }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $.Values.name }}-{{ $name }}-volume
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  capacity:
+    storage: {{ $size }}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: {{ $.Release.Namespace }}
+    name: {{ $.Values.name }}-{{ $name }}
+  mountOptions:
+    - hard
+    - nfsvers=4.1
+    {{- if eq $name "postgres" }}
+    - sync
+    {{- end }}
+  nfs:
+    server: {{ required "storage.nfs.server is needed when storage.type is nfs" $.Values.storage.nfs.server }}
+    path: {{ required (printf "storage.nfs.%s is needed when storage.type is nfs" $name) (index $.Values.storage.nfs $name) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Values.name }}-{{ $name }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: {{ $.Values.name }}-{{ $name }}-volume
+  resources:
+    requests:
+      storage: {{ $size }}
+{{- else }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Values.name }}-{{ $name }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ $.Values.storage.accessMode }}]
+  {{- with $.Values.storage.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $size }}
+{{- end }}
+{{- end }}

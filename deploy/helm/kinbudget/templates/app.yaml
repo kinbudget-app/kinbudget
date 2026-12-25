@@ -1,0 +1,88 @@
+{{- define "kinbudget.env" }}
+- name: POSTGRES_PASSWORD
+  valueFrom: {secretKeyRef: {name: {{ $.Values.name }}-db, key: POSTGRES_PASSWORD}}
+- name: KINBUDGET_DATABASE_URL
+  value: postgresql+psycopg://{{ $.Values.name }}:$(POSTGRES_PASSWORD)@{{ $.Values.name }}-postgresql:5432/{{ $.Values.name }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Values.name }}
+spec:
+  replicas: {{ .Values.app.replicas }}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: {{ $.Values.name }}}
+  template:
+    metadata:
+      labels: {app: {{ $.Values.name }}}
+    spec:
+      {{- include "kinbudget.pod" . | nindent 6 }}
+      securityContext:
+        runAsUser: {{ .Values.runAs.user }}
+        runAsGroup: {{ .Values.runAs.group }}
+      initContainers:
+        - name: migrate
+          image: {{ .Values.app.image }}
+          imagePullPolicy: Always
+          command: [python, -m, alembic, upgrade, head]
+          env:
+            {{- include "kinbudget.env" . | nindent 12 }}
+      containers:
+        - name: {{ $.Values.name }}
+          image: {{ .Values.app.image }}
+          imagePullPolicy: Always
+          env:
+            {{- include "kinbudget.env" . | nindent 12 }}
+            - {name: KINBUDGET_COOKIE_SECURE, value: "true"}
+            - {name: KINBUDGET_USE_GMAIL_IMPORT, value: {{ .Values.app.gmailImport | quote }}}
+            - {name: KINBUDGET_GMAIL_SERVICE_URL, value: {{ .Values.gmail.url | quote }}}
+          ports: [{containerPort: 8010}]
+          volumeMounts: [{name: data, mountPath: /data}]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          startupProbe:
+            httpGet: {path: /health/ready, port: 8010}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 8010}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: 8010}
+            periodSeconds: 20
+            failureThreshold: 6
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ $.Values.name }}-documents}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Values.name }}
+spec:
+  selector: {app: {{ $.Values.name }}}
+  ports: [{port: 8010}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $.Values.name }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 25m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ .Values.ingress.host }}]
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Values.name }}
+                port: {number: 8010}

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f6f6, #0f191d);
+  --card: light-dark(#ffffff, #17252b);
+  --ink: light-dark(#17282f, #e6eef0);
+  --soft: light-dark(#566a72, #9db0b7);
+  --line: light-dark(#d9e2e4, #2a3c44);
+  --field-line: light-dark(#76898f, #62808c);
+  --brand-from: light-dark(#1f5673, #164560);
+  --brand-to: light-dark(#0f2f40, #0a1a22);
+  --accent: light-dark(#1f5673, #8cc4e0);
+  --accent-ink: light-dark(#ffffff, #0d1d25);
+  --tint: light-dark(#e3edf2, #203842);
+  --in: light-dark(#0b7a6b, #5fd0bd);
+  --in-tint: light-dark(#e1f3ef, #17342f);
+  --shadow: light-dark(rgb(15 40 50 / 0.06), rgb(0 0 0 / 0.25));
+  --warn: light-dark(#8a5300, #f0c27a);
+  --warn-tint: light-dark(#fbefd9, #392c14);
+  --bad: light-dark(#a5322b, #f2a29b);
+  --bad-tint: light-dark(#fbe7e5, #3f1f1d);
+  --series-income: light-dark(#0f8070, #5fd0bd);
+  --series-spending: light-dark(#d9703f, #d1946f);
+}
+
+/* A saved choice (see theme.ts) overrides the system setting. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-tint: var(--tint);
+  --color-in: var(--in);
+  --color-in-tint: var(--in-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-spending: var(--series-spending);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1 {
+    @apply flex min-h-10 items-center text-[1.65rem] leading-tight font-bold tracking-tight text-balance;
+  }
+  h2 {
+    @apply text-base font-semibold;
+  }
+  thead th {
+    @apply text-xs font-semibold tracking-wide uppercase;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(8 18 22 / 0.5);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+    box-shadow: 0 1px 2px var(--shadow);
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-field-line bg-card px-3 text-base text-ink sm:min-h-10 sm:text-sm;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-tint active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-10;
+    box-shadow: 0 1px 2px var(--shadow);
+  }
+  .btn-main {
+    @apply border-transparent bg-accent font-semibold text-accent-ink hover:bg-accent hover:brightness-110;
+  }
+  .btn-bad {
+    @apply text-bad;
+  }
+  /* The confirm button of a dialog that deletes or removes something. */
+  .btn-danger {
+    @apply border-transparent bg-bad font-semibold text-card hover:bg-bad hover:brightness-110;
+  }
+  .link {
+    @apply font-medium text-accent underline underline-offset-3;
+  }
+  .num {
+    @apply whitespace-nowrap tabular-nums;
+  }
+}
+
+/* Sign-in screen: the brand panel and its art, a roof drawn over bars that rise once. */
+.login-brand {
+  background: linear-gradient(160deg, var(--brand-from), var(--brand-to));
+}
+.login-roof {
+  stroke-dasharray: 1;
+  animation: roof-draw 1.1s ease-out both;
+}
+.login-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.5s + var(--i) * 0.09s);
+}
+@keyframes roof-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-roof,
+  .login-bar {
+    animation: none;
+  }
+}
+

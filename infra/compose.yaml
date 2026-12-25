@@ -1,0 +1,20 @@
+# Local development database only. Port 5433, because 5432 is used by another project.
+name: kinbudget
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: kinbudget
+      POSTGRES_PASSWORD: kinbudget
+      POSTGRES_DB: kinbudget
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kinbudget -d kinbudget"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  db:

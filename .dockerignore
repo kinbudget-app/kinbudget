@@ -1,0 +1,13 @@
+*
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/alembic.ini
+!apps/api/migrations
+!apps/api/src
+!apps/web
+apps/web/node_modules
+apps/web/dist
+apps/web/test-results
+**/__pycache__
+**/.env*
+**/*.pdf

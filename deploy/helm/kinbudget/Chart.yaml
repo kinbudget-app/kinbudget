@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kinbudget
+description: Kinbudget, a self-hosted household finance app, with its own PostgreSQL and nightly backups.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

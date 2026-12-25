@@ -1,0 +1,20 @@
+# Real household data. Never commit.
+/private/
+/data/
+*.pdf
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/
+# This installation's own deploy settings: registry, host names, storage.
+deploy/deploy.env
+deploy/helm/values.home.yaml
+deploy/private-words.txt
